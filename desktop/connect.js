@@ -1,0 +1,1 @@
+document.getElementById('form').onsubmit=e=>{e.preventDefault();try{const u=new URL(document.getElementById('url').value);if(u.protocol!=='https:'||u.username||u.password)throw Error();location.href=u.origin;}catch{document.getElementById('error').textContent='أدخل عنوان HTTPS صالحًا';}};

@@ -1,0 +1,5 @@
+export const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+export async function derive(secret){const bytes=new TextEncoder().encode(secret);const room=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('room:'+secret)));const base=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new TextEncoder().encode('ZAYRO AIR v2'),info:new TextEncoder().encode('file encryption')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return {room,key};}
+const b64=b=>btoa(Array.from(new Uint8Array(b),x=>String.fromCharCode(x)).join(''));const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+export async function seal(key,bytes,context){const iv=crypto.getRandomValues(new Uint8Array(12));return {iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(context)},key,bytes))};}
+export async function open(key,p,context){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(p.iv),additionalData:new TextEncoder().encode(context)},key,un64(p.data)));}
